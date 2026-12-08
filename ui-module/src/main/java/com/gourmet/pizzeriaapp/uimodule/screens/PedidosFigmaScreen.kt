@@ -42,7 +42,9 @@ data class PedidoHistoricoFigma(
 @Composable
 fun PedidosFigmaScreen(
     registroViewModel: RegistroViewModel,
-    onNavigateToNuevoPedido: () -> Unit
+    onNavigateToNuevoPedido: () -> Unit,
+    onEstadoActualizado: (Pedido, String) -> Unit = { _, _ -> },
+    onCompartirPedido: (Pedido) -> Unit = {}
 ) {
     val pedidos by registroViewModel.pedidos.collectAsState()
     val pedidoActivo = pedidos.firstOrNull()
@@ -303,27 +305,57 @@ fun PedidosFigmaScreen(
                                 )
                             }
 
-                            Button(
-                                onClick = {
-                                    val siguienteEstado = when (pedidoActivo.estadoPedido) {
-                                        "En preparacion" -> "En el horno"
-                                        "En el horno" -> "En camino"
-                                        "En camino" -> "Listo"
-                                        else -> "En preparacion"
-                                    }
-                                    registroViewModel.cambiarEstadoPedido(pedidoActivo, siguienteEstado)
-                                    registroViewModel.notificar("Estado de pedido #${pedidoActivo.idPedido}: $siguienteEstado")
-                                },
-                                colors = ButtonDefaults.buttonColors(containerColor = SurfaceBeige),
-                                shape = RoundedCornerShape(10.dp),
-                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
-                            ) {
-                                Text(
-                                    text = "Actualizar",
-                                    color = TextPrimary,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Bold
-                                )
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                OutlinedButton(
+                                    onClick = { onCompartirPedido(pedidoActivo) },
+                                    shape = RoundedCornerShape(10.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                                ) {
+                                    Text(
+                                        text = "Compartir",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        registroViewModel.cambiarEstadoPedido(pedidoActivo, "Cancelado")
+                                        registroViewModel.notificar("Pedido #${pedidoActivo.idPedido} cancelado.")
+                                        onEstadoActualizado(pedidoActivo, "Cancelado")
+                                    },
+                                    shape = RoundedCornerShape(10.dp),
+                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                                ) {
+                                    Text(
+                                        text = "Cancelar",
+                                        color = PizzaRed,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                }
+                                Button(
+                                    onClick = {
+                                        val siguienteEstado = when (pedidoActivo.estadoPedido) {
+                                            "En preparacion" -> "En el horno"
+                                            "En el horno" -> "En camino"
+                                            "En camino" -> "Listo"
+                                            else -> "En preparacion"
+                                        }
+                                        registroViewModel.cambiarEstadoPedido(pedidoActivo, siguienteEstado)
+                                        registroViewModel.notificar("Estado de pedido #${pedidoActivo.idPedido}: $siguienteEstado")
+                                        onEstadoActualizado(pedidoActivo, siguienteEstado)
+                                    },
+                                    colors = ButtonDefaults.buttonColors(containerColor = SurfaceBeige),
+                                    shape = RoundedCornerShape(10.dp),
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                                ) {
+                                    Text(
+                                        text = "Actualizar",
+                                        color = TextPrimary,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
                             }
                         }
                     }

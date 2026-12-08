@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gourmet.pizzeriaapp.model.Pedido
 import com.gourmet.pizzeriaapp.uimodule.components.CartCheckoutSheet
 import com.gourmet.pizzeriaapp.uimodule.components.PizzeriaBottomNavBar
 import com.gourmet.pizzeriaapp.uimodule.components.PizzeriaTopBar
@@ -35,7 +36,15 @@ import kotlinx.coroutines.launch
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PizzeriaMainScreen() {
+fun PizzeriaMainScreen(
+    mensajeSyncWifi: String? = null,
+    onAbrirPedidosActivity: () -> Unit = {},
+    onAbrirClientesActivity: () -> Unit = {},
+    onAbrirRepartidoresActivity: () -> Unit = {},
+    onAbrirNuevoPedidoActivity: () -> Unit = {},
+    onCompartirPedido: (Pedido) -> Unit = {},
+    onEstadoPedidoCambiado: (Pedido, String) -> Unit = { _, _ -> }
+) {
     val mainViewModel: MainViewModel = viewModel()
     val registroViewModel: RegistroViewModel = viewModel()
     val consultaViewModel: ConsultaViewModel = viewModel()
@@ -129,7 +138,12 @@ fun PizzeriaMainScreen() {
                             categoriaFiltroParaNuevoPedido = categoria
                             pestanaSeleccionada = 1
                         },
-                        onNavigateToPromos = { pestanaSeleccionada = 3 }
+                        onNavigateToPromos = { pestanaSeleccionada = 3 },
+                        mensajeSyncWifi = mensajeSyncWifi,
+                        onAbrirPedidosActivity = onAbrirPedidosActivity,
+                        onAbrirClientesActivity = onAbrirClientesActivity,
+                        onAbrirRepartidoresActivity = onAbrirRepartidoresActivity,
+                        onAbrirNuevoPedidoActivity = onAbrirNuevoPedidoActivity
                     )
                     1 -> NuevoPedidoFigmaScreen(
                         consultaViewModel = consultaViewModel,
@@ -139,7 +153,9 @@ fun PizzeriaMainScreen() {
                     )
                     2 -> PedidosFigmaScreen(
                         registroViewModel = registroViewModel,
-                        onNavigateToNuevoPedido = { pestanaSeleccionada = 1 }
+                        onNavigateToNuevoPedido = { pestanaSeleccionada = 1 },
+                        onEstadoActualizado = onEstadoPedidoCambiado,
+                        onCompartirPedido = onCompartirPedido
                     )
                     3 -> PromosFigmaScreen(
                         consultaViewModel = consultaViewModel,

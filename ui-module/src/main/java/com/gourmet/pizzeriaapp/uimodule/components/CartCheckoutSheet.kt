@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import com.gourmet.pizzeriaapp.model.Producto
 import com.gourmet.pizzeriaapp.uimodule.theme.*
 import com.gourmet.pizzeriaapp.uimodule.viewmodel.RegistroViewModel
+import com.gourmet.pizzeriaapp.util.ValidadorEntrada
 import com.gourmet.pizzeriaapp.utilidades.FormatoUtilidades
 import kotlinx.coroutines.launch
 
@@ -322,6 +323,23 @@ fun CartCheckoutSheet(
                     )
                 }
 
+                val nombreError = remember(viewModel.nombreCliente) {
+                    if (viewModel.nombreCliente.isBlank()) null
+                    else ValidadorEntrada.validarNombre(viewModel.nombreCliente).exceptionOrNull()?.message
+                }
+                val direccionError = remember(viewModel.direccionCliente) {
+                    if (viewModel.direccionCliente.isBlank()) null
+                    else ValidadorEntrada.validarDireccion(viewModel.direccionCliente).exceptionOrNull()?.message
+                }
+                val telefonoError = remember(viewModel.telefonoCliente) {
+                    if (viewModel.telefonoCliente.isBlank()) null
+                    else ValidadorEntrada.validarTelefono(viewModel.telefonoCliente).exceptionOrNull()?.message
+                }
+                val emailError = remember(viewModel.emailCliente) {
+                    if (viewModel.emailCliente.isBlank()) null
+                    else ValidadorEntrada.validarEmail(viewModel.emailCliente).exceptionOrNull()?.message
+                }
+
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -331,6 +349,8 @@ fun CartCheckoutSheet(
                         onValueChange = { viewModel.nombreCliente = it; errorLocal = null },
                         label = { Text("Tu Nombre Completo *") },
                         placeholder = { Text("Ej: Valentina Carrasco") },
+                        isError = nombreError != null,
+                        supportingText = nombreError?.let { msg -> { Text(msg) } },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         colors = OutlinedTextFieldDefaults.colors(
@@ -344,6 +364,8 @@ fun CartCheckoutSheet(
                         onValueChange = { viewModel.direccionCliente = it; errorLocal = null },
                         label = { Text("Dirección de Entrega *") },
                         placeholder = { Text("Av. Providencia 1234, Providencia") },
+                        isError = direccionError != null,
+                        supportingText = direccionError?.let { msg -> { Text(msg) } },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         colors = OutlinedTextFieldDefaults.colors(
@@ -361,6 +383,8 @@ fun CartCheckoutSheet(
                             onValueChange = { viewModel.telefonoCliente = it; errorLocal = null },
                             label = { Text("Teléfono") },
                             placeholder = { Text("+56 9 8765 4321") },
+                            isError = telefonoError != null,
+                            supportingText = telefonoError?.let { msg -> { Text(msg) } },
                             modifier = Modifier.weight(1f),
                             singleLine = true,
                             colors = OutlinedTextFieldDefaults.colors(
@@ -373,6 +397,8 @@ fun CartCheckoutSheet(
                             onValueChange = { viewModel.emailCliente = it; errorLocal = null },
                             label = { Text("Correo") },
                             placeholder = { Text("cliente@email.com") },
+                            isError = emailError != null,
+                            supportingText = emailError?.let { msg -> { Text(msg) } },
                             modifier = Modifier.weight(1f),
                             singleLine = true,
                             colors = OutlinedTextFieldDefaults.colors(

@@ -43,7 +43,12 @@ fun InicioScreen(
     mainViewModel: MainViewModel,
     registroViewModel: RegistroViewModel,
     onNavigateToNuevoPedido: (String?) -> Unit,
-    onNavigateToPromos: () -> Unit
+    onNavigateToPromos: () -> Unit,
+    mensajeSyncWifi: String? = null,
+    onAbrirPedidosActivity: () -> Unit = {},
+    onAbrirClientesActivity: () -> Unit = {},
+    onAbrirRepartidoresActivity: () -> Unit = {},
+    onAbrirNuevoPedidoActivity: () -> Unit = {}
 ) {
     val resumenEstado by mainViewModel.resumen.collectAsState()
     var contenidoVisible by remember { mutableStateOf(false) }
@@ -67,6 +72,79 @@ fun InicioScreen(
         ) {
             item {
                 HeroBanner(onPedirAhoraClick = { onNavigateToNuevoPedido(null) })
+            }
+
+            if (!mensajeSyncWifi.isNullOrBlank()) {
+                item {
+                    Card(
+                        shape = RoundedCornerShape(14.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = mensajeSyncWifi,
+                            modifier = Modifier.padding(12.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    }
+                }
+            }
+
+            item {
+                Card(
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(containerColor = SurfaceCard),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = "Accesos directos (Activities)",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = TextPrimary
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Button(
+                                onClick = onAbrirPedidosActivity,
+                                modifier = Modifier.weight(1f),
+                                colors = ButtonDefaults.buttonColors(containerColor = PizzaRed),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)
+                            ) {
+                                Text("Pedidos", fontSize = 12.sp, maxLines = 1)
+                            }
+                            Button(
+                                onClick = onAbrirClientesActivity,
+                                modifier = Modifier.weight(1f),
+                                colors = ButtonDefaults.buttonColors(containerColor = PizzaRed),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)
+                            ) {
+                                Text("Clientes", fontSize = 12.sp, maxLines = 1)
+                            }
+                            Button(
+                                onClick = onAbrirRepartidoresActivity,
+                                modifier = Modifier.weight(1f),
+                                colors = ButtonDefaults.buttonColors(containerColor = PizzaRed),
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)
+                            ) {
+                                Text("Repartidores", fontSize = 12.sp, maxLines = 1)
+                            }
+                        }
+                        OutlinedButton(
+                            onClick = onAbrirNuevoPedidoActivity,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text("Ir al Formulario de Pedido", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        }
+                    }
+                }
             }
 
             item {

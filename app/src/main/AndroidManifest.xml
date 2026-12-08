@@ -3,6 +3,15 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
+    <permission
+        android:name="com.gourmet.pizzeriaapp.permission.READ_PEDIDOS"
+        android:protectionLevel="normal" />
+    <uses-permission android:name="com.gourmet.pizzeriaapp.permission.READ_PEDIDOS" />
 
     <application
         android:allowBackup="true"
@@ -13,6 +22,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.PizzeriaApp">
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -21,10 +31,63 @@
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".PedidosActivity"
+            android:exported="true"
+            android:label="Gestión de Pedidos"
+            android:theme="@style/Theme.PizzeriaApp">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="confirmacion"
+                    android:scheme="pizzeria" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".NuevoPedidoActivity"
+            android:exported="false"
+            android:label="Nuevo Pedido"
+            android:theme="@style/Theme.PizzeriaApp"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".RepartidoresActivity"
+            android:exported="false"
+            android:label="Repartidores"
+            android:theme="@style/Theme.PizzeriaApp" />
+
+        <activity
+            android:name=".ClientesActivity"
+            android:exported="false"
+            android:label="Clientes"
+            android:theme="@style/Theme.PizzeriaApp"
+            android:windowSoftInputMode="adjustResize" />
+
+        <service
+            android:name=".service.PedidoNotificacionService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <provider
+            android:name=".provider.PedidoContentProvider"
+            android:authorities="com.gourmet.pizzeriaapp.provider"
+            android:exported="true"
+            android:readPermission="com.gourmet.pizzeriaapp.permission.READ_PEDIDOS" />
+
+        <receiver
+            android:name=".receiver.WifiSyncBroadcastReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.gourmet.pizzeriaapp.ACTION_SYNC_PEDIDOS" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>
