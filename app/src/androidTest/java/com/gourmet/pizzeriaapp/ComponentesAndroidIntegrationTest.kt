@@ -2,6 +2,9 @@ package com.gourmet.pizzeriaapp
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.gourmet.pizzeriaapp.model.Cliente
@@ -10,15 +13,22 @@ import com.gourmet.pizzeriaapp.model.Producto
 import com.gourmet.pizzeriaapp.provider.PedidoContentProvider
 import com.gourmet.pizzeriaapp.receiver.WifiSyncBroadcastReceiver
 import com.gourmet.pizzeriaapp.repository.RepositoryProvider
+import com.gourmet.pizzeriaapp.service.PedidoNotificacionService
+import com.gourmet.pizzeriaapp.uimodule.PizzeriaMainScreen
+import com.gourmet.pizzeriaapp.uimodule.theme.PizzeriaAppTheme
 import com.gourmet.pizzeriaapp.util.CompartirPedidoHelper
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class ComponentesAndroidIntegrationTest {
+
+    @get:Rule
+    val composeTestRule = createComposeRule()
 
     @Test
     fun contentProvider_retornaPedidosRegistrados() {
@@ -75,5 +85,37 @@ class ComponentesAndroidIntegrationTest {
         val deepLinkIntent = Intent(Intent.ACTION_VIEW, Uri.parse("pizzeria://confirmacion?pedidoId=500"))
         val resolved = context.packageManager.resolveActivity(deepLinkIntent, 0)
         assertNotNull(resolved)
+    }
+
+    @Test
+    fun servicioNotificacion_estaRegistradoYSeIniciaParaPedido() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val serviceIntent = Intent(context, PedidoNotificacionService::class.java)
+        val resolvedService = context.packageManager.resolveService(serviceIntent, 0)
+        assertNotNull(resolvedService)
+
+        PedidoNotificacionService.iniciarParaPedido(
+            context = context,
+            pedidoId = 500,
+            clienteNombre = "Carlos Ruiz",
+            estadoPedido = "En camino"
+        )
+    }
+
+    @Test
+    fun uiPrincipal_renderizaAccesosYMaterialTheme3() {
+        composeTestRule.setContent {
+            PizzeriaAppTheme {
+                PizzeriaMainScreen(
+                    mensajeSyncWifi = "Wi-Fi conectado: pedidos listos para sincronizar."
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Accesos directos (Activities)").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Clientes").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Repartidores").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Ir al Formulario de Pedido").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Wi-Fi conectado: pedidos listos para sincronizar.").assertIsDisplayed()
     }
 }

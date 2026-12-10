@@ -312,6 +312,7 @@ fun MensajeResumen(estado: ResumenEstado) {
 private fun PantallaPrincipalPreview() {
     PantallaPrincipalContenido(
         estado = ResumenEstado(
+            cargando = false,
             totalClientes = 3,
             totalPedidos = 7,
             ultimoCliente = "Martin Silva"
