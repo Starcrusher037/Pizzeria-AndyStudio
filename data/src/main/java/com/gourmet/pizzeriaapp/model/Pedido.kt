@@ -19,7 +19,10 @@ class Pedido(
     val productos: List<Producto>,
     estadoInicial: String = "En preparacion",
     val notas: String? = null,
-    val fecha: LocalDate = LocalDate.now()
+    val fecha: LocalDate = LocalDate.now(),
+    val tipoEntrega: String = "Domicilio",
+    val preferenciasEntrega: String? = null,
+    val repartidorAsignado: Repartidor? = null
 ) {
     // Encapsulamiento del estado: solo modificable desde dentro de la clase
     var estadoPedido: String = estadoInicial
@@ -29,7 +32,22 @@ class Pedido(
         const val PORCENTAJE_DESCUENTO_VOLUMEN = 0.10
         const val UMBRAL_PIZZAS_DESCUENTO = 3
         const val TASA_IVA = 0.19
-        val ESTADOS_VALIDOS = listOf("En preparacion", "En preparación", "Listo", "En camino", "Cancelado")
+        val ESTADOS_VALIDOS = listOf(
+            "En preparacion",
+            "En preparación",
+            "En el horno",
+            "Listo",
+            "En camino",
+            "Proximo a entregar",
+            "Próximo a entregar",
+            "Entregado",
+            "Cancelado"
+        )
+        val TIPOS_ENTREGA_VALIDOS = listOf(
+            "Domicilio",
+            "Retiro en local",
+            "Entrega sin contacto"
+        )
     }
 
     /**
@@ -142,7 +160,10 @@ class Pedido(
             productos = productosCombinados,
             estadoInicial = "En preparacion",
             notas = notasCombinadas,
-            fecha = this.fecha
+            fecha = this.fecha,
+            tipoEntrega = this.tipoEntrega,
+            preferenciasEntrega = this.preferenciasEntrega,
+            repartidorAsignado = this.repartidorAsignado
         )
     }
 

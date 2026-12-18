@@ -5,10 +5,17 @@ import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * BroadcastReceiver encargado de escuchar cambios de conectividad Wi-Fi y
- * eventos de sincronizacion de pedidos.
+ * eventos de sincronizacion de pedidos a nivel de aplicacion.
+ *
+ * Mantiene un estado observable compartido ([estadoSyncWifi] y [wifiConectado])
+ * para que todas las Activities y pantallas reflejen las actualizaciones sin
+ * depender del ciclo de vida de una sola pantalla.
  */
 class WifiSyncBroadcastReceiver(
     private val onWifiDisponible: ((String?) -> Unit)? = null
@@ -17,6 +24,26 @@ class WifiSyncBroadcastReceiver(
     companion object {
         const val ACTION_SYNC_PEDIDOS = "com.gourmet.pizzeriaapp.ACTION_SYNC_PEDIDOS"
         const val EXTRA_MENSAJE = "extra_mensaje"
+
+        private val _estadoSyncWifi = MutableStateFlow<String?>(null)
+        val estadoSyncWifi: StateFlow<String?> = _estadoSyncWifi.asStateFlow()
+
+        private val _wifiConectado = MutableStateFlow(false)
+        val wifiConectado: StateFlow<Boolean> = _wifiConectado.asStateFlow()
+
+        fun actualizarEstadoWifi(conectado: Boolean, mensaje: String? = null) {
+            _wifiConectado.value = conectado
+            _estadoSyncWifi.value = when {
+                mensaje != null -> mensaje
+                conectado -> "Wi-Fi conectado: pedidos listos para sincronizar."
+                else -> null
+            }
+        }
+
+        fun limpiarEstado() {
+            _wifiConectado.value = false
+            _estadoSyncWifi.value = null
+        }
     }
 
     override fun onReceive(context: Context, intent: Intent?) {
@@ -24,14 +51,18 @@ class WifiSyncBroadcastReceiver(
         when (action) {
             ConnectivityManager.CONNECTIVITY_ACTION -> {
                 if (estaConectadoAWifi(context)) {
-                    onWifiDisponible?.invoke("Wi-Fi conectado: pedidos listos para sincronizar.")
+                    val mensaje = "Wi-Fi conectado: pedidos listos para sincronizar."
+                    actualizarEstadoWifi(conectado = true, mensaje = mensaje)
+                    onWifiDisponible?.invoke(mensaje)
                 } else {
+                    actualizarEstadoWifi(conectado = false, mensaje = null)
                     onWifiDisponible?.invoke(null)
                 }
             }
             ACTION_SYNC_PEDIDOS -> {
                 val mensaje = intent.getStringExtra(EXTRA_MENSAJE)
                     ?: "Sincronización de pedidos ejecutada vía Broadcast."
+                actualizarEstadoWifi(conectado = estaConectadoAWifi(context), mensaje = mensaje)
                 onWifiDisponible?.invoke(mensaje)
             }
         }

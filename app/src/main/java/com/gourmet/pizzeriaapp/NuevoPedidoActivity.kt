@@ -83,6 +83,14 @@ class NuevoPedidoActivity : ComponentActivity() {
                         onDismiss = { mostrarCarrito = false },
                         onPedidoConfirmado = {
                             mostrarCarrito = false
+                            registroViewModel.pedidos.value.firstOrNull()?.let { nuevoPedido ->
+                                com.gourmet.pizzeriaapp.service.PedidoNotificacionService.iniciarParaPedido(
+                                    context = this@NuevoPedidoActivity,
+                                    pedidoId = nuevoPedido.idPedido,
+                                    clienteNombre = nuevoPedido.cliente.nombre,
+                                    estadoPedido = nuevoPedido.estadoPedido
+                                )
+                            }
                             startActivity(PedidosActivity.newIntent(this@NuevoPedidoActivity))
                             finish()
                         }

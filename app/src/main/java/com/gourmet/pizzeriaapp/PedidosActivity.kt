@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gourmet.pizzeriaapp.receiver.WifiSyncBroadcastReceiver
 import com.gourmet.pizzeriaapp.service.PedidoNotificacionService
 import com.gourmet.pizzeriaapp.uimodule.screens.PedidosFigmaScreen
 import com.gourmet.pizzeriaapp.uimodule.theme.PizzeriaAppTheme
@@ -54,6 +55,7 @@ class PedidosActivity : ComponentActivity() {
             PizzeriaAppTheme {
                 val registroViewModel: RegistroViewModel = viewModel()
                 val pedidos by registroViewModel.pedidos.collectAsState()
+                val estadoSyncWifi by WifiSyncBroadcastReceiver.estadoSyncWifi.collectAsState()
                 val pedidoActivo = pedidos.firstOrNull()
 
                 Scaffold(
@@ -90,6 +92,24 @@ class PedidosActivity : ComponentActivity() {
                             .fillMaxSize()
                             .padding(padding)
                     ) {
+                        if (!estadoSyncWifi.isNullOrBlank()) {
+                            Card(
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.secondaryContainer
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                            ) {
+                                Text(
+                                    text = estadoSyncWifi!!,
+                                    modifier = Modifier.padding(12.dp),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                                )
+                            }
+                        }
+
                         if (!deepLinkPedidoId.isNullOrBlank()) {
                             Card(
                                 colors = CardDefaults.cardColors(
@@ -113,17 +133,23 @@ class PedidosActivity : ComponentActivity() {
                                 startActivity(NuevoPedidoActivity.newIntent(this@PedidosActivity))
                             },
                             onEstadoActualizado = { pedido, nuevoEstado ->
-                                if (nuevoEstado == "En camino" || nuevoEstado == "Listo") {
-                                    PedidoNotificacionService.iniciarParaPedido(
-                                        context = this@PedidosActivity,
-                                        pedidoId = pedido.idPedido,
-                                        clienteNombre = pedido.cliente.nombre,
-                                        estadoPedido = nuevoEstado
-                                    )
-                                }
+                                PedidoNotificacionService.iniciarParaPedido(
+                                    context = this@PedidosActivity,
+                                    pedidoId = pedido.idPedido,
+                                    clienteNombre = pedido.cliente.nombre,
+                                    estadoPedido = nuevoEstado
+                                )
                             },
                             onCompartirPedido = { pedido ->
                                 CompartirPedidoHelper.compartir(this@PedidosActivity, pedido)
+                            },
+                            onVerActividadesPedido = { pedido ->
+                                startActivity(
+                                    ActividadesActivity.newIntent(
+                                        this@PedidosActivity,
+                                        pedido.idPedido.toString()
+                                    )
+                                )
                             }
                         )
                     }

@@ -25,11 +25,14 @@ import com.gourmet.pizzeriaapp.uimodule.theme.*
 fun PizzeriaTopBar(
     titulo: String,
     cantidadCarrito: Int = 0,
+    cantidadNotificaciones: Int = 0,
     onCarritoClick: () -> Unit = {},
+    onNotificacionesClick: () -> Unit = {},
     onPerfilClick: () -> Unit = {},
     onNavigateToClientes: () -> Unit = {},
     onNavigateToProductos: () -> Unit = {},
-    onNavigateToPedidos: () -> Unit = {}
+    onNavigateToPedidos: () -> Unit = {},
+    onNavigateToActividades: () -> Unit = {}
 ) {
     var menuDesplegado by remember { mutableStateOf(false) }
 
@@ -86,8 +89,41 @@ fun PizzeriaTopBar(
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
+                Box(
+                    modifier = Modifier
+                        .size(38.dp)
+                        .clip(CircleShape)
+                        .clickable { onNotificacionesClick() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Notifications,
+                        contentDescription = "Notificaciones",
+                        tint = TextPrimary,
+                        modifier = Modifier.size(23.dp)
+                    )
+                    if (cantidadNotificaciones > 0) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .offset(x = 2.dp, y = (-2).dp)
+                                .size(18.dp)
+                                .clip(CircleShape)
+                                .background(PizzaRed),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = if (cantidadNotificaciones > 9) "9+" else "$cantidadNotificaciones",
+                                color = Color.White,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+
                 Box(
                     modifier = Modifier
                         .size(38.dp)
@@ -194,6 +230,20 @@ fun PizzeriaTopBar(
                             onClick = {
                                 menuDesplegado = false
                                 onNavigateToPedidos()
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Bitácora de Actividades", fontWeight = FontWeight.Medium, color = TextPrimary) },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Default.History,
+                                    contentDescription = null,
+                                    tint = PizzaRed
+                                )
+                            },
+                            onClick = {
+                                menuDesplegado = false
+                                onNavigateToActividades()
                             }
                         )
                     }

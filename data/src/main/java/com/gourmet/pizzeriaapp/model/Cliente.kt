@@ -13,7 +13,8 @@ class Cliente(
     nombre: String,
     telefono: String?,
     email: String?,
-    val direccion: String
+    val direccion: String,
+    val preferenciasCompra: String = ""
 ) : Usuario(nombre, telefono, email) {
 
     /**

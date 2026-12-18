@@ -15,10 +15,28 @@ object PedidoService {
 
     fun obtenerRepartidores(): List<Repartidor> = repartidoresDisponibles
 
+    fun buscarRepartidorPorId(idRepartidor: Int): Repartidor? =
+        repartidoresDisponibles.find { it.idRepartidor == idRepartidor }
+
     fun asignarRepartidor(pedido: Pedido): Repartidor? {
         val repartidor = repartidoresDisponibles.find { it.disponible && it.distanciaKm <= DISTANCIA_UMBRAL_CERCANA }
             ?: repartidoresDisponibles.find { it.disponible }
         return repartidor
+    }
+
+    fun asignarRepartidorPorId(idRepartidor: Int?): Repartidor? {
+        val elegido = if (idRepartidor != null) {
+            repartidoresDisponibles.find { it.idRepartidor == idRepartidor && it.disponible }
+        } else {
+            repartidoresDisponibles.find { it.disponible && it.distanciaKm <= DISTANCIA_UMBRAL_CERCANA }
+                ?: repartidoresDisponibles.find { it.disponible }
+        }
+        elegido?.asignar()
+        return elegido
+    }
+
+    fun liberarRepartidor(repartidor: Repartidor?) {
+        repartidor?.liberar()
     }
 
     fun notificarCliente(pedido: Pedido): String {

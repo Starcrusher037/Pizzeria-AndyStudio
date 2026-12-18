@@ -11,6 +11,29 @@ import kotlinx.coroutines.flow.asStateFlow
  */
 class InMemoryClienteRepository : ClienteRepository {
 
+    init {
+        if (GestorRegistro.obtenerClientes().isEmpty()) {
+            GestorRegistro.registrarCliente(
+                Cliente(
+                    nombre = "Valentina Carrasco",
+                    telefono = "+56 (987) 654-3210",
+                    email = "cliente@pizzeria.com",
+                    direccion = "Av. Las Heras 1234, Providencia",
+                    preferenciasCompra = "Masa delgada, sin aceitunas, entrega sin contacto"
+                )
+            )
+            GestorRegistro.registrarCliente(
+                Cliente(
+                    nombre = "Matías Valenzuela",
+                    telefono = "+56 (912) 345-6789",
+                    email = "matias.v@correo.cl",
+                    direccion = "Av. Apoquindo 4200, Las Condes",
+                    preferenciasCompra = "Extra queso mozzarella, llamar al llegar"
+                )
+            )
+        }
+    }
+
     private val _clientes = MutableStateFlow(GestorRegistro.obtenerClientes())
     override val clientes: StateFlow<Set<Cliente>> = _clientes.asStateFlow()
 
@@ -18,6 +41,18 @@ class InMemoryClienteRepository : ClienteRepository {
         val registrado = GestorRegistro.registrarCliente(cliente)
         _clientes.value = GestorRegistro.obtenerClientes()
         return registrado
+    }
+
+    override fun actualizarCliente(original: Cliente, actualizado: Cliente): Boolean {
+        val actualizadoOk = GestorRegistro.actualizarCliente(original, actualizado)
+        _clientes.value = GestorRegistro.obtenerClientes()
+        return actualizadoOk
+    }
+
+    override fun eliminarCliente(cliente: Cliente): Boolean {
+        val eliminado = GestorRegistro.eliminarCliente(cliente)
+        _clientes.value = GestorRegistro.obtenerClientes()
+        return eliminado
     }
 
     override fun obtenerClientes(): Set<Cliente> {

@@ -4,7 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import com.gourmet.pizzeriaapp.model.Pedido
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -340,10 +344,49 @@ fun CartCheckoutSheet(
                     else ValidadorEntrada.validarEmail(viewModel.emailCliente).exceptionOrNull()?.message
                 }
 
+                val clientesRegistrados by viewModel.clientesRegistrados.collectAsState()
+
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
+                    if (clientesRegistrados.isNotEmpty()) {
+                        Text(
+                            text = "Cliente frecuente (toca para completar):",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = TextSecondary
+                        )
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            items(clientesRegistrados.toList()) { cli ->
+                                AssistChip(
+                                    onClick = {
+                                        viewModel.cargarClienteEnFormulario(cli)
+                                        errorLocal = null
+                                    },
+                                    label = { Text(cli.nombre, fontSize = 11.sp) }
+                                )
+                            }
+                        }
+                    }
+
+                    Text(
+                        text = "Modalidad de entrega:",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = TextSecondary
+                    )
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(Pedido.TIPOS_ENTREGA_VALIDOS) { tipo ->
+                            FilterChip(
+                                selected = viewModel.tipoEntrega == tipo,
+                                onClick = { viewModel.tipoEntrega = tipo },
+                                label = { Text(tipo, fontSize = 11.sp) }
+                            )
+                        }
+                    }
                     OutlinedTextField(
                         value = viewModel.nombreCliente,
                         onValueChange = { viewModel.nombreCliente = it; errorLocal = null },
@@ -409,10 +452,23 @@ fun CartCheckoutSheet(
                     }
 
                     OutlinedTextField(
+                        value = viewModel.preferenciasEntrega,
+                        onValueChange = { viewModel.preferenciasEntrega = it },
+                        label = { Text("Preferencias de entrega") },
+                        placeholder = { Text("Ej: Timbre 4B, dejar en conserjería") },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = PizzaRed,
+                            unfocusedBorderColor = SurfaceBeige
+                        )
+                    )
+
+                    OutlinedTextField(
                         value = viewModel.notasPedido,
                         onValueChange = { viewModel.notasPedido = it },
-                        label = { Text("Notas de entrega (opcional)") },
-                        placeholder = { Text("Ej: Timbre 4B, masa bien dorada") },
+                        label = { Text("Notas de cocina (opcional)") },
+                        placeholder = { Text("Ej: Masa bien dorada, sin picante") },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = false,
                         maxLines = 2,

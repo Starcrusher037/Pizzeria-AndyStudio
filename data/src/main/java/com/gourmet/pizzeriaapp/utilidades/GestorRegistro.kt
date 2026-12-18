@@ -27,6 +27,29 @@ object GestorRegistro {
     }
 
     /**
+     * Actualiza un cliente existente reemplazando su registro en el conjunto.
+     */
+    fun actualizarCliente(original: Cliente, actualizado: Cliente): Boolean {
+        if (!clientesRegistrados.contains(original)) {
+            return false
+        }
+        val cambiaClave = original != actualizado
+        if (cambiaClave && clientesRegistrados.contains(actualizado)) {
+            return false
+        }
+        clientesRegistrados.remove(original)
+        clientesRegistrados.add(actualizado)
+        return true
+    }
+
+    /**
+     * Elimina un cliente registrado por igualdad de nombre y correo.
+     */
+    fun eliminarCliente(cliente: Cliente): Boolean {
+        return clientesRegistrados.remove(cliente)
+    }
+
+    /**
      * Registra un nuevo producto en el catalogo evaluando previamente si ya existe.
      * La comprobacion 'contains' utiliza la sobreescritura de equals() (nombre y categoria).
      */

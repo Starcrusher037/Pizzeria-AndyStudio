@@ -48,7 +48,9 @@ fun InicioScreen(
     onAbrirPedidosActivity: () -> Unit = {},
     onAbrirClientesActivity: () -> Unit = {},
     onAbrirRepartidoresActivity: () -> Unit = {},
-    onAbrirNuevoPedidoActivity: () -> Unit = {}
+    onAbrirNuevoPedidoActivity: () -> Unit = {},
+    onAbrirActividadesActivity: () -> Unit = {},
+    esPersonalOAdmin: Boolean = true
 ) {
     val resumenEstado by mainViewModel.resumen.collectAsState()
     var contenidoVisible by remember { mutableStateOf(false) }
@@ -92,56 +94,69 @@ fun InicioScreen(
                 }
             }
 
-            item {
-                Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = SurfaceCard),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+            if (esPersonalOAdmin) {
+                item {
+                    Card(
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = SurfaceCard),
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(
-                            text = "Accesos directos (Activities)",
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TextPrimary
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Button(
-                                onClick = onAbrirPedidosActivity,
-                                modifier = Modifier.weight(1f),
-                                colors = ButtonDefaults.buttonColors(containerColor = PizzaRed),
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)
+                            Text(
+                                text = "Accesos directos (Activities)",
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = TextPrimary
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Text("Pedidos", fontSize = 12.sp, maxLines = 1)
+                                Button(
+                                    onClick = onAbrirPedidosActivity,
+                                    modifier = Modifier.weight(1f),
+                                    colors = ButtonDefaults.buttonColors(containerColor = PizzaRed),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)
+                                ) {
+                                    Text("Pedidos", fontSize = 12.sp, maxLines = 1)
+                                }
+                                Button(
+                                    onClick = onAbrirClientesActivity,
+                                    modifier = Modifier.weight(1f),
+                                    colors = ButtonDefaults.buttonColors(containerColor = PizzaRed),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)
+                                ) {
+                                    Text("Clientes", fontSize = 12.sp, maxLines = 1)
+                                }
+                                Button(
+                                    onClick = onAbrirRepartidoresActivity,
+                                    modifier = Modifier.weight(1f),
+                                    colors = ButtonDefaults.buttonColors(containerColor = PizzaRed),
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)
+                                ) {
+                                    Text("Repartidores", fontSize = 12.sp, maxLines = 1)
+                                }
                             }
-                            Button(
-                                onClick = onAbrirClientesActivity,
-                                modifier = Modifier.weight(1f),
-                                colors = ButtonDefaults.buttonColors(containerColor = PizzaRed),
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Text("Clientes", fontSize = 12.sp, maxLines = 1)
+                                OutlinedButton(
+                                    onClick = onAbrirNuevoPedidoActivity,
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Text("Ir al Formulario de Pedido", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                }
+                                OutlinedButton(
+                                    onClick = onAbrirActividadesActivity,
+                                    modifier = Modifier.weight(0.75f)
+                                ) {
+                                    Text("Bitácora", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                }
                             }
-                            Button(
-                                onClick = onAbrirRepartidoresActivity,
-                                modifier = Modifier.weight(1f),
-                                colors = ButtonDefaults.buttonColors(containerColor = PizzaRed),
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 10.dp)
-                            ) {
-                                Text("Repartidores", fontSize = 12.sp, maxLines = 1)
-                            }
-                        }
-                        OutlinedButton(
-                            onClick = onAbrirNuevoPedidoActivity,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text("Ir al Formulario de Pedido", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }

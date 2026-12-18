@@ -13,6 +13,14 @@ interface PedidoRepository {
     fun generarSiguienteId(): Int
     fun guardarPedido(pedido: Pedido)
     fun actualizarEstadoPedido(idPedido: Int, nuevoEstado: String)
+    fun actualizarPedido(
+        idPedido: Int,
+        notas: String?,
+        tipoEntrega: String,
+        preferenciasEntrega: String?
+    ): Boolean = false
+    fun eliminarPedido(idPedido: Int): Boolean = false
+    fun asignarRepartidorAPedido(idPedido: Int, idRepartidor: Int? = null): Repartidor? = null
     fun obtenerRepartidores(): List<Repartidor>
     fun asignarRepartidor(pedido: Pedido): Repartidor?
     fun notificarCliente(pedido: Pedido): String

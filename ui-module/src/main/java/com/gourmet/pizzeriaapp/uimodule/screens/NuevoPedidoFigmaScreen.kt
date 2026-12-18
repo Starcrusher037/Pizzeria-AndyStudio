@@ -149,11 +149,11 @@ fun NuevoPedidoFigmaScreen(
                     items(pizzasFiltradas, key = { it.id }) { pizza ->
                         PizzaCardFigma(
                             pizza = pizza,
-                            onAgregarAlCarrito = { tamanio, _ ->
-                                registroViewModel.agregarProductoAlCarrito(
-                                    producto = consultaViewModel.crearProductoPizza(pizza, tamanio),
-                                    cantidad = 1,
-                                    mensaje = "${pizza.nombre} ($tamanio) agregada al carrito."
+                            onAgregarAlCarrito = { tamanio, _, ingredientesExtra ->
+                                registroViewModel.agregarPizzaPersonalizada(
+                                    pizza = pizza,
+                                    tamanio = tamanio,
+                                    ingredientesExtra = ingredientesExtra
                                 )
                             }
                         )
@@ -233,14 +233,19 @@ fun NuevoPedidoFigmaScreen(
 @Composable
 fun PizzaCardFigma(
     pizza: PizzaCatalogo,
-    onAgregarAlCarrito: (tamanio: String, precio: Double) -> Unit
+    onAgregarAlCarrito: (tamanio: String, precio: Double, ingredientesExtra: List<String>) -> Unit
 ) {
     var tamanioSeleccionado by remember { mutableStateOf("Mediana") }
-    val precioActual = when (tamanioSeleccionado) {
+    var mostrarPersonalizacion by remember { mutableStateOf(false) }
+    val extrasSeleccionados = remember { mutableStateListOf<String>() }
+    val extrasDisponibles = listOf("Extra Mozzarella", "Pepperoni", "Champiñones", "Aceitunas", "Albahaca fresca")
+
+    val precioBase = when (tamanioSeleccionado) {
         "Chica" -> pizza.precioChica
         "Grande" -> pizza.precioGrande
         else -> pizza.precioMediana
     }
+    val precioActual = precioBase + (extrasSeleccionados.size * 1500.0)
 
     Card(
         shape = RoundedCornerShape(20.dp),
@@ -313,6 +318,12 @@ fun PizzaCardFigma(
                     lineHeight = 16.sp
                 )
 
+                Text(
+                    text = "Ingredientes base: ${pizza.ingredientes.joinToString(", ")}",
+                    fontSize = 11.sp,
+                    color = TextMuted
+                )
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -343,6 +354,37 @@ fun PizzaCardFigma(
                     }
                 }
 
+                Text(
+                    text = if (mostrarPersonalizacion) "Ocultar ingredientes extra" else "+ Personalizar ingredientes extra (+ $1.500 c/u)",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = ForestGreen,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(6.dp))
+                        .clickable { mostrarPersonalizacion = !mostrarPersonalizacion }
+                        .padding(vertical = 2.dp)
+                )
+
+                AnimatedVisibility(
+                    visible = mostrarPersonalizacion,
+                    enter = fadeIn(tween(280)),
+                    exit = fadeOut(tween(200))
+                ) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(extrasDisponibles) { extra ->
+                            val elegido = extrasSeleccionados.contains(extra)
+                            FilterChip(
+                                selected = elegido,
+                                onClick = {
+                                    if (elegido) extrasSeleccionados.remove(extra)
+                                    else extrasSeleccionados.add(extra)
+                                },
+                                label = { Text(extra, fontSize = 11.sp) }
+                            )
+                        }
+                    }
+                }
+
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Row(
@@ -369,7 +411,15 @@ fun PizzaCardFigma(
                             .size(42.dp)
                             .clip(CircleShape)
                             .background(PizzaRed)
-                            .clickable { onAgregarAlCarrito(tamanioSeleccionado, precioActual) },
+                            .clickable {
+                                onAgregarAlCarrito(
+                                    tamanioSeleccionado,
+                                    precioActual,
+                                    extrasSeleccionados.toList()
+                                )
+                                extrasSeleccionados.clear()
+                                mostrarPersonalizacion = false
+                            },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(

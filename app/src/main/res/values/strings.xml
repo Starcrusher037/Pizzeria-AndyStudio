@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Pizzería Gourmet</string>
+    <string name="permission_read_pedidos_label">Leer pedidos de Pizzería Gourmet</string>
+    <string name="permission_read_pedidos_description">Permite leer los pedidos expuestos por PedidoContentProvider únicamente a aplicaciones firmadas con la misma clave.</string>
 </resources>

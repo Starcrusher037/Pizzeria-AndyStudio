@@ -17,15 +17,18 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.gourmet.pizzeriaapp.uimodule.screens.InventarioScreen
+import com.gourmet.pizzeriaapp.receiver.WifiSyncBroadcastReceiver
+import com.gourmet.pizzeriaapp.service.PedidoNotificacionService
+import com.gourmet.pizzeriaapp.uimodule.screens.RepartidoresScreen
 import com.gourmet.pizzeriaapp.uimodule.theme.PizzeriaAppTheme
-import com.gourmet.pizzeriaapp.uimodule.viewmodel.ConsultaViewModel
 import com.gourmet.pizzeriaapp.uimodule.viewmodel.RegistroViewModel
 
 /**
- * Actividad dedicada al seguimiento de repartidores y control de inventario.
+ * Actividad dedicada exclusivamente a la gestion de repartidores y despacho de entregas.
  */
 class RepartidoresActivity : ComponentActivity() {
 
@@ -39,13 +42,13 @@ class RepartidoresActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             PizzeriaAppTheme {
-                val consultaViewModel: ConsultaViewModel = viewModel()
                 val registroViewModel: RegistroViewModel = viewModel()
+                val estadoSyncWifi by WifiSyncBroadcastReceiver.estadoSyncWifi.collectAsState()
 
                 Scaffold(
                     topBar = {
                         TopAppBar(
-                            title = { Text("Repartidores e Inventario") },
+                            title = { Text("Gestión de Repartidores") },
                             navigationIcon = {
                                 IconButton(onClick = { finish() }) {
                                     Icon(
@@ -62,9 +65,17 @@ class RepartidoresActivity : ComponentActivity() {
                             .fillMaxSize()
                             .padding(padding)
                     ) {
-                        InventarioScreen(
-                            consultaViewModel = consultaViewModel,
-                            registroViewModel = registroViewModel
+                        RepartidoresScreen(
+                            registroViewModel = registroViewModel,
+                            mensajeSyncWifi = estadoSyncWifi,
+                            onEstadoActualizado = { pedido, nuevoEstado ->
+                                PedidoNotificacionService.iniciarParaPedido(
+                                    context = this@RepartidoresActivity,
+                                    pedidoId = pedido.idPedido,
+                                    clienteNombre = pedido.cliente.nombre,
+                                    estadoPedido = nuevoEstado
+                                )
+                            }
                         )
                     }
                 }

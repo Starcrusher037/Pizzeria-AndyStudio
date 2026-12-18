@@ -59,6 +59,38 @@ object ValidadorEntrada {
         return Result.success(email.trim())
     }
 
+    fun validarEmailObligatorio(email: String): Result<String> {
+        val limpio = email.trim()
+        if (limpio.isBlank()) {
+            return Result.failure(IllegalArgumentException("El correo electrónico es obligatorio."))
+        }
+        if (!ValidadorUtilidades.validarEmail(limpio)) {
+            return Result.failure(IllegalArgumentException("Formato de correo electrónico inválido (ej: nombre@dominio.com)."))
+        }
+        return Result.success(limpio)
+    }
+
+    fun validarContrasena(contrasena: String): Result<String> {
+        if (contrasena.isBlank()) {
+            return Result.failure(IllegalArgumentException("La contraseña no puede estar vacía."))
+        }
+        if (contrasena.length < 6) {
+            return Result.failure(IllegalArgumentException("La contraseña debe tener al menos 6 caracteres."))
+        }
+        if (!contrasena.any { it.isDigit() } || !contrasena.any { it.isLetter() }) {
+            return Result.failure(IllegalArgumentException("La contraseña debe combinar letras y al menos un número."))
+        }
+        return Result.success(contrasena)
+    }
+
+    fun validarTextoNoVacio(texto: String, nombreCampo: String): Result<String> {
+        val limpio = texto.trim()
+        if (limpio.isBlank()) {
+            return Result.failure(IllegalArgumentException("El campo '$nombreCampo' no puede estar vacío."))
+        }
+        return Result.success(limpio)
+    }
+
     fun validarCantidad(cantidad: Int): Result<Int> {
         if (!ValidadorUtilidades.validarCantidadEnRango(cantidad)) {
             return Result.failure(IllegalArgumentException("La cantidad debe estar entre ${ValidadorUtilidades.RANGO_CANTIDAD_PRODUCTOS.first} y ${ValidadorUtilidades.RANGO_CANTIDAD_PRODUCTOS.last}."))

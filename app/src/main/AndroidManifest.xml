@@ -10,10 +10,13 @@
 
     <permission
         android:name="com.gourmet.pizzeriaapp.permission.READ_PEDIDOS"
-        android:protectionLevel="normal" />
+        android:description="@string/permission_read_pedidos_description"
+        android:label="@string/permission_read_pedidos_label"
+        android:protectionLevel="signature" />
     <uses-permission android:name="com.gourmet.pizzeriaapp.permission.READ_PEDIDOS" />
 
     <application
+        android:name=".PizzeriaApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -67,6 +70,13 @@
             android:name=".ClientesActivity"
             android:exported="false"
             android:label="Clientes"
+            android:theme="@style/Theme.PizzeriaApp"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ActividadesActivity"
+            android:exported="false"
+            android:label="Bitácora de Actividades"
             android:theme="@style/Theme.PizzeriaApp"
             android:windowSoftInputMode="adjustResize" />
 
