@@ -92,11 +92,7 @@ class PedidoNotificacionService : Service() {
                 putExtra(EXTRA_AUTO_PROGRESO, autoProgreso)
                 putExtra(EXTRA_INTERVALO_MS, intervaloMs)
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                ContextCompat.startForegroundService(context, intent)
-            } else {
-                context.startService(intent)
-            }
+            ContextCompat.startForegroundService(context, intent)
         }
 
         fun iniciarParaPromocion(
@@ -110,11 +106,7 @@ class PedidoNotificacionService : Service() {
                 putExtra(EXTRA_TITULO_CUSTOM, titulo)
                 putExtra(EXTRA_MENSAJE_CUSTOM, mensaje)
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                ContextCompat.startForegroundService(context, intent)
-            } else {
-                context.startService(intent)
-            }
+            ContextCompat.startForegroundService(context, intent)
         }
 
         fun detenerSeguimiento(context: Context, pedidoId: Int? = null) {
@@ -385,32 +377,25 @@ class PedidoNotificacionService : Service() {
     }
 
     private fun actualizarNotificacionForeground(notification: android.app.Notification) {
-        if (puedeNotificar()) {
-            NotificationManagerCompat.from(this).notify(FOREGROUND_NOTIFICATION_ID, notification)
-        }
+        publicarNotificacion(FOREGROUND_NOTIFICATION_ID, notification)
     }
 
     private fun publicarNotificacion(notificationId: Int, notification: android.app.Notification) {
-        if (puedeNotificar()) {
-            NotificationManagerCompat.from(this).notify(notificationId, notification)
-        }
-    }
-
-    private fun puedeNotificar(): Boolean {
-        return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(
                 this,
                 Manifest.permission.POST_NOTIFICATIONS
             ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            try {
+                NotificationManagerCompat.from(this).notify(notificationId, notification)
+            } catch (_: SecurityException) {
+            }
+        }
     }
 
     private fun stopForegroundCompat() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            stopForeground(STOP_FOREGROUND_DETACH)
-        } else {
-            @Suppress("DEPRECATION")
-            stopForeground(false)
-        }
+        stopForeground(STOP_FOREGROUND_DETACH)
     }
 
     override fun onDestroy() {
@@ -421,16 +406,14 @@ class PedidoNotificacionService : Service() {
     }
 
     private fun crearCanalNotificacion() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                CHANNEL_NAME,
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "Notificaciones automáticas sobre el estado de tu pedido"
-            }
-            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            manager.createNotificationChannel(channel)
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            CHANNEL_NAME,
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = "Notificaciones automáticas sobre el estado de tu pedido"
         }
+        val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.createNotificationChannel(channel)
     }
 }

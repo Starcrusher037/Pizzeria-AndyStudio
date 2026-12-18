@@ -46,7 +46,7 @@ class PizzeriaApplication : Application() {
             ContextCompat.RECEIVER_NOT_EXPORTED
         )
 
-        // Registrar NetworkCallback moderno para API 24+ (compatible con Android 8+)
+        // Registrar NetworkCallback moderno (compatible con minSdk 26 / Android 8+)
         connectivityManager = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         val request = NetworkRequest.Builder()
             .addTransportType(NetworkCapabilities.TRANSPORT_WIFI)

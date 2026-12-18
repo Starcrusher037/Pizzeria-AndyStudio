@@ -50,7 +50,7 @@ Pizzeria-AndyStudio/
 
 - **Lenguaje:** Kotlin `2.2.10`
 - **Build System:** Gradle `9.6.0` / Android Gradle Plugin `9.5.1`
-- **SDK:** `minSdk = 23` · `compileSdk = 37` · `targetSdk = 37` · Java `11`
+- **SDK:** `minSdk = 26` · `compileSdk = 37` · `targetSdk = 37` · Java `11`
 - **UI:** Jetpack Compose (BOM `2026.02.01`), Material 3, Material Icons Extended
 - **Imágenes:** Coil Compose `2.7.0`
 - **Arquitectura y estado:** AndroidX Lifecycle `2.11.0` (`ViewModel`, `LiveData`, `Runtime KTX`), `StateFlow`
