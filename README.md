@@ -192,3 +192,8 @@ $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 | `utilities` | `com.gourmet.pizzeriaapp.util.ValidadorEntradaTest` | 18 | 0 | 0 | 0.067 |
 | `utilities` | `com.gourmet.pizzeriaapp.utilidades.ValidadorUtilidadesTest` | 16 | 0 | 0 | 0.009 |
 | **Total** | | **79** | **0** | **0** | |
+
+## Mejoras conocidas
+
+- **Filtrado por usuario en pedidos (rol cliente):** actualmente `PedidosFigmaScreen` y `RegistroViewModel.filtrarYOrdenarPedidos()` muestran todos los pedidos en memoria sin filtrar por `cliente.email`, por lo que un cliente autenticado también puede ver pedidos activos y anteriores de otros usuarios. Se plantea filtrar por el correo de la sesión actual cuando el usuario no sea personal/admin (y aplicar el mismo criterio en `NotificacionesSheet` usando `destinatarioEmail` y en los chips de clientes frecuentes de `CartCheckoutSheet`).
+- **Sugerencia de repartidor al crear pedidos:** `RegistroViewModel.confirmarPedido()` llama a `PedidoService.asignarRepartidor()`, que únicamente sugiere al repartidor más cercano en el mensaje de confirmación sin asignarlo ni marcarlo como ocupado; la asignación real es manual mediante `asignarRepartidorAPedido()`. Como mejora, se puede omitir dicha sugerencia cuando crea el pedido un administrador o cuando la modalidad sea `Retiro en local`, y mostrar el repartidor asignado también en `PedidoListaCard`.
